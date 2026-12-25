@@ -9,7 +9,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://unpkg.com/html5-qrcode"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
@@ -383,7 +383,7 @@ const TBL=[
 ["Chalu karein","Enable","चालू करें","চালু করুন","सुरू करा"],
 ["Band karein","Disable","बंद करें","বন্ধ করুন","बंद करा"],
 ["Abhi koi driver ya parent nahi.","No drivers or parents yet.","अभी कोई ड्राइवर या पैरेंट नहीं।","এখনও কোনো চালক বা অভিভাবক নেই।","अजून कोणताही चालक किंवा पालक नाही."],
-["Ye account hatana hai? Wo login nahi kar payega.","Remove this account? They will no longer be able to log in.","यह खाता हटाना है? वह लॉगिन नहीं कर पाएगा।","এই অ্যাকাউন্ট সরাবেন? তিনি আর লগইন করতে পারবেন না।","हे खाते काढायचे आहे का? ते लॉगिन करू शकणार नाहीत."],
+["Ye account hatana hai? App access band ho jayega, par email dobara use karne ke liye Firebase Console se bhi delete karein.","Remove this account? App access will stop, but to reuse the email also delete it in Firebase Console.","यह खाता हटाना है? ऐप की पहुँच बंद होगी, पर ईमेल दोबारा इस्तेमाल करने के लिए Firebase Console से भी हटाएँ।","এই অ্যাকাউন্ট সরাবেন? অ্যাপের অ্যাক্সেস বন্ধ হবে, তবে ইমেল আবার ব্যবহার করতে Firebase Console থেকেও মুছুন।","हे खाते काढायचे आहे का? ॲपचा प्रवेश बंद होईल, पण ईमेल पुन्हा वापरण्यासाठी Firebase Console मधूनही हटवा."],
 ["✓ Ho gaya","✓ Done","✓ हो गया","✓ হয়ে গেছে","✓ झाले"],
 ["Registration number (nahi badalna to khali chhodein)","Registration number (leave empty to keep the same)","रजिस्ट्रेशन नंबर (न बदलना हो तो ख़ाली छोड़ें)","রেজিস্ট্রেশন নম্বর (না বদলাতে চাইলে খালি রাখুন)","नोंदणी क्रमांक (न बदलायचा असल्यास रिकामा सोडा)"],
 ["Is bus par bacche ya driver juda hai. Pehle unhe doosri bus par lagayein.","Children or a driver are assigned to this bus. Move them to another bus first.","इस बस पर बच्चे या ड्राइवर जुड़े हैं। पहले उन्हें दूसरी बस पर लगाएँ।","এই বাসে সন্তান বা চালক যুক্ত আছে। আগে তাদের অন্য বাসে দিন।","या बसशी मुले किंवा चालक जोडलेले आहेत. आधी त्यांना दुसऱ्या बसवर लावा."],
@@ -452,7 +452,7 @@ const TBL=[
 ["Update:", "Updated:", "अपडेट:", "আপডেট:", "अपडेट:"],
 ["Abhi tak data nahi", "No data yet", "अभी तक डेटा नहीं", "এখনও কোনো তথ্য নেই", "अजून डेटा नाही"],
 [" student import hue", " students imported", " बच्चे जोड़े गए", " জন শিক্ষার্থী যোগ হয়েছে", " विद्यार्थी जोडले गेले"],
-[" | Bus ka naam nahi mila - ", " | Bus not found - ", " | बस नहीं मिली - ", " | বাস পাওয়া যায়নি - ", " | बस सापडली नाही - "],
+[" | Import nahi hue (bus ka naam ya save error) - ", " | Not imported (bus name or save error) - ", " | इम्पोर्ट नहीं हुए (बस का नाम या सेव गड़बड़ी) - ", " | ইমপোর্ট হয়নি (বাসের নাম বা সেভ ত্রুটি) - ", " | इम्पोर्ट झाले नाहीत (बसचे नाव किंवा सेव्ह त्रुटी) - "],
 ["Aapko koi bus assign nahi hai. Admin se sampark karein.", "No bus is assigned to you. Please contact the admin.", "आपको कोई बस असाइन नहीं है। कृपया एडमिन से संपर्क करें।", "আপনার কোনো বাস বরাদ্দ নেই। অ্যাডমিনের সাথে যোগাযোগ করুন।", "तुम्हाला कोणतीही बस नेमून दिलेली नाही. कृपया अ‍ॅडमिनशी संपर्क करा."],
 ["Bachcha", "Student", "बच्चा", "শিক্ষার্থী", "विद्यार्थी"],
 ["Bachche chunein (ek ya zyada):", "Select students (one or more):", "बच्चे चुनें (एक या ज़्यादा):", "শিক্ষার্থী বেছে নিন (এক বা একাধিক):", "विद्यार्थी निवडा (एक किंवा अधिक):"],
@@ -635,7 +635,7 @@ function watchBus(schoolId,busId){
     const bus=snap.val(); if(!bus) return;
     parentBus=bus;msg("pBusName",bus.name||busId);
     msg("pSpeed",(typeof bus.speed==="number"?bus.speed:0)+" km/h");
-    const on=bus.isTracking&&bus.updatedAt&&(Date.now()-bus.updatedAt<120000);
+    const on=bus.isTracking&&bus.updatedAt&&(Date.now()+srvOff-bus.updatedAt<120000);
     msg("pGpsStatus",on?T("online"):T("offline"));
     if(prevTrip!==undefined&&prevTrip!==on) notify(T("bus_update"),on?T("trip_started"):T("trip_ended"));
     prevTrip=on;
@@ -744,7 +744,7 @@ function loadAdmin(p){
     const open=Object.keys(d).filter(k=>d[k].status==="open").sort((a,b)=>d[b].createdAt-d[a].createdAt);
     $("alertBox").classList.toggle("hidden",!open.length);
     $("alertList").innerHTML=open.map(k=>{const a=d[k];
-      return '<div class="flex justify-between items-center py-2 border-b border-rose-900"><span>🚨 <b>'+esc(a.type)+(a.speed?" "+esc(a.speed)+" km/h":"")+'</b> · '+esc(a.busName||a.busId)+' · '+esc(niceTime(a.createdAt))+(typeof a.lat==="number"?' · <a class="underline text-sky-300" target="_blank" href="https://www.google.com/maps?q='+a.lat+','+a.lng+'">Map</a>':'')+'</span><button data-ra="'+esc(k)+'" class="pill bg-rose-700 text-white">Resolve</button></div>';
+      return '<div class="flex justify-between items-center py-2 border-b border-rose-900"><span>🚨 <b>'+esc(a.type)+(a.speed?" "+esc(a.speed)+" km/h":"")+'</b> · '+esc(a.busName||a.busId)+' · '+esc(niceTime(a.createdAt))+(typeof a.lat==="number"&&typeof a.lng==="number"?' · <a class="underline text-sky-300" target="_blank" href="https://www.google.com/maps?q='+a.lat+','+a.lng+'">Map</a>':'')+'</span><button data-ra="'+esc(k)+'" class="pill bg-rose-700 text-white">Resolve</button></div>';
     }).join("");
     if(open.length&&navigator.vibrate) navigator.vibrate([300,100,300]);
   });
@@ -831,6 +831,7 @@ $("nsBtn").onclick=async()=>{
     await db.ref("schools/"+adminSchool).update(upd);
     msg("nsMsg","✓ Student add ho gaya"); studentsCache[id]=rec; showQr(id);
     ["nsName","nsClass","nsSec"].forEach(i=>$(i).value="");
+    return true;
   }catch(e){msg("nsMsg","Error: "+e.message);}
 };
 $("nbBtn").onclick=async()=>{
@@ -1024,7 +1025,7 @@ $("accList").onclick=async e=>{
     else if(d.sb) await db.ref("users/"+d.sb+"/assignedBusId").set($("ab_"+d.sb).value);
     else if(d.ac){const s=$("ac_"+d.ac).value; if(!s) return; await db.ref("users/"+d.ac+"/childIds/"+s).set(true);}
     else if(d.rc){const x=d.rc.split("|"); await db.ref("users/"+x[0]+"/childIds/"+x[1]).remove();}
-    else if(d.del){ if(!confirm("Ye account hatana hai? Wo login nahi kar payega.")) return; await db.ref("users/"+d.del).remove(); }
+    else if(d.del){ if(!confirm("Ye account hatana hai? App access band ho jayega, par email dobara use karne ke liye Firebase Console se bhi delete karein.")) return; await db.ref("users/"+d.del).remove(); }
     msg("accMsg","✓ Ho gaya");
   }catch(err){msg("accMsg","Error: "+err.message);}
 };
@@ -1058,7 +1059,7 @@ const SPEED_LIMIT=60; let lastSpeedAlert=0, lastBusData={};
 function busRefresh(){
   const data=lastBusData, ids=Object.keys(data); let act=0, list="";
   ids.forEach(id=>{
-    const b=data[id], age=b.updatedAt?Date.now()-b.updatedAt:Infinity;
+    const b=data[id], age=b.updatedAt?Date.now()+srvOff-b.updatedAt:Infinity;
     const on=b.isTracking&&age<120000, lost=b.isTracking&&age>=120000;
     if(on) act++;
     const st=on?T("running")+" "+(b.speed||0)+" km/h":(lost?T("gps_lost")+" ("+Math.round(age/60000)+" min)":T("stopped"));
@@ -1154,7 +1155,7 @@ function renderStops(){
   if(smap){
     if(!stopLayer) stopLayer=L.layerGroup().addTo(smap);
     stopLayer.clearLayers();
-    ks.forEach(k=>{if(typeof st[k].lat==="number") L.circleMarker([st[k].lat,st[k].lng],{radius:7,color:"#f59e0b",fillOpacity:0.9}).bindTooltip(String(st[k].name)).addTo(stopLayer);});
+    ks.forEach(k=>{if(typeof st[k].lat==="number") L.circleMarker([st[k].lat,st[k].lng],{radius:7,color:"#f59e0b",fillOpacity:0.9}).bindTooltip(esc(st[k].name)).addTo(stopLayer);});
   }
 }
 $("stBus").onchange=renderStops;
@@ -1192,7 +1193,7 @@ function renderParentStops(bus,on){
   if(map){
     if(!stopLayerP) stopLayerP=L.layerGroup().addTo(map);
     stopLayerP.clearLayers();
-    ks.forEach(k=>{const s=st[k]; if(typeof s.lat==="number") (k===curStopId?L.marker([s.lat,s.lng],{icon:L.divIcon({className:"",html:'<div class="ns-pin">🏠<span>'+esc(String(s.name))+'</span></div>',iconSize:[0,0]})}):L.circleMarker([s.lat,s.lng],{radius:7,color:"#f59e0b",fillOpacity:0.9}).bindTooltip(String(s.name))).addTo(stopLayerP);});
+    ks.forEach(k=>{const s=st[k]; if(typeof s.lat==="number") (k===curStopId?L.marker([s.lat,s.lng],{icon:L.divIcon({className:"",html:'<div class="ns-pin">🏠<span>'+esc(String(s.name))+'</span></div>',iconSize:[0,0]})}):L.circleMarker([s.lat,s.lng],{radius:7,color:"#f59e0b",fillOpacity:0.9}).bindTooltip(esc(s.name))).addTo(stopLayerP);});
   }
 }
 
@@ -1214,21 +1215,22 @@ function loadDriver(p){
 }
 async function wake(){try{if("wakeLock" in navigator){wakeLock=await navigator.wakeLock.request("screen");msg("wakeLockBadge","Screen Awake: ACTIVE");}}catch(e){}}
 function unwake(){if(wakeLock){wakeLock.release().then(()=>{wakeLock=null;});msg("wakeLockBadge","Screen Sleep Active");}}
+let tripStart=0;
 function startGps(){
   if(!navigator.geolocation){alert("GPS support nahi hai.");return;}
   if(!profile||!profile.assignedBusId){alert("Aapko koi bus assign nahi hai. Admin se sampark karein.");return;}
   wake();
+  tripStart=Date.now()+srvOff;
   const r=db.ref("schools/"+profile.schoolId+"/buses/"+profile.assignedBusId);
   $("gpsMessage").dataset.keep="1"; r.onDisconnect().update({isTracking:false});
   gpsWatchId=navigator.geolocation.watchPosition(pos=>{
     const now=Date.now()+srvOff; if(now-lastSent<5000) return; lastSent=now;
-    r.update({lat:pos.coords.latitude,lng:pos.coords.longitude,speed:pos.coords.speed==null?0:Math.round(pos.coords.speed*3.6),accuracy:Math.round(pos.coords.accuracy),updatedAt:now,isTracking:true});
+    r.update({lat:pos.coords.latitude,lng:pos.coords.longitude,speed:pos.coords.speed==null?0:Math.round(pos.coords.speed*3.6),accuracy:Math.round(pos.coords.accuracy),updatedAt:now,isTracking:true}).then(()=>{if(gpsWatchId!==null) msg("gpsMessage",T("live_tracking")+new Date().toLocaleTimeString());}).catch(e=>{msg("gpsMessage","GPS Error: "+e.message);});
     const kmh=pos.coords.speed==null?0:Math.round(pos.coords.speed*3.6);
     if(kmh>SPEED_LIMIT&&now-lastSpeedAlert>300000){
       lastSpeedAlert=now;
       db.ref("schools/"+profile.schoolId+"/alerts").push({type:"SPEED",speed:kmh,busId:profile.assignedBusId,busName:$("dBusName").textContent,driverUid:currentUser.uid,createdAt:now,status:"open",lat:pos.coords.latitude,lng:pos.coords.longitude}).catch(()=>{});
     }
-    msg("gpsMessage",T("live_tracking")+new Date().toLocaleTimeString());
   },err=>{stopGps();msg("gpsMessage","GPS Error: "+err.message);},{enableHighAccuracy:true});
   $("gpsStart").disabled=true;$("gpsStop").disabled=false;
 }
@@ -1246,7 +1248,8 @@ $("gpsStart").onclick=startGps;$("gpsStop").onclick=async()=>{
     const base="schools/"+profile.schoolId, d=todayKey();
     const [ss,at,lv]=await Promise.all([db.ref(base+"/students").orderByChild("busId").equalTo(profile.assignedBusId).once("value"),db.ref(base+"/attendance/"+d).once("value"),db.ref(base+"/leaves/"+d).once("value")]);
     const S=ss.val()||{},A=at.val()||{},L=lv.val()||{}, want=(typeof action!=="undefined"&&action==="dropped")?"dropped":"boarded";
-    const pend=Object.keys(S).filter(i=>{const st=A[i]&&A[i].status;return !L[i]&&(want==="dropped"?st!=="dropped":!st);}).map(i=>S[i].name||i);
+    const since=(tripStart||Date.now()+srvOff)-30*60000;
+    const pend=Object.keys(S).filter(i=>!L[i]&&!Object.values((A[i]&&A[i].events)||{}).some(ev=>ev.status===want&&ev.at>=since)).map(i=>S[i].name||i);
     if(pend.length&&!confirm("⚠️ Inka "+(want==="dropped"?"drop":"boarding")+" scan nahi hua ("+pend.length+"):\n"+pend.join(", ")+"\n\nFir bhi trip band karein?")) return;
   }catch(e){}
   stopGps();
@@ -1261,7 +1264,7 @@ async function processQr(token){
     if(tk.busId&&tk.busId!==profile.assignedBusId) throw new Error("Ye bachcha is bus ka nahi hai.");
     const ref=db.ref("schools/"+profile.schoolId+"/attendance/"+todayKey()+"/"+sid);
     const cur=(await ref.once("value")).val();
-    if(cur&&cur.status===action) throw new Error("Pehle se darj hai ("+niceTime(cur.updatedAt)+").");
+    if(cur&&cur.status===action&&Date.now()+srvOff-cur.updatedAt<3*3600000) throw new Error("Pehle se darj hai ("+niceTime(cur.updatedAt)+").");
     const now=Date.now()+srvOff, ek=ref.child("events").push().key;
     const up={studentId:sid,status:action,busId:profile.assignedBusId,updatedAt:now,scannedBy:currentUser.uid};
     up["events/"+ek]={status:action,at:now,by:currentUser.uid};
@@ -1435,9 +1438,23 @@ $("leaveBtn").onclick=()=>{
   (leaveOn?rf.remove():rf.set({at:Date.now()+srvOff,by:currentUser.uid})).catch(e=>alert("Error: "+e.message));
 };
 $("stuSearch").oninput=()=>{window.__srch=true;try{renderStudents({val:()=>studentsCache});}finally{window.__srch=false;}};
+function parseCsv(t){
+  const rows=[]; let row=[],cell="",q=false;
+  t=t.replace(/^\uFEFF/,"");
+  for(let i=0;i<t.length;i++){
+    const c=t[i];
+    if(q){ if(c!=='"') cell+=c; else if(t[i+1]==='"'){cell+='"';i++;} else q=false; }
+    else if(c==='"'&&!cell.trim()){q=true;cell="";}
+    else if(c===","){row.push(cell.trim());cell="";}
+    else if(c==="\n"){row.push(cell.trim());rows.push(row);row=[];cell="";}
+    else cell+=c;
+  }
+  row.push(cell.trim()); rows.push(row);
+  return rows;
+}
 $("csvIn").onchange=async e=>{
   const f=e.target.files[0]; if(!f) return;
-  const rows=(await f.text()).split(/\r?\n/).map(l=>l.split(",").map(x=>x.trim())).filter(x=>x[0]);
+  const rows=parseCsv(await f.text()).filter(x=>x[0]);
   if(rows.length&&/^(name|naam)/i.test(rows[0][0])) rows.shift();
   const opts=[...$("nsBus").options]; let ok=0; const bad=[]; const sq=window.showQr; window.showQr=()=>{};
   try{
@@ -1445,15 +1462,15 @@ $("csvIn").onchange=async e=>{
       const o=opts.find(o=>o.value&&(o.value===x[3]||o.text.trim().toLowerCase()===(x[3]||"").toLowerCase()));
       if(!o){bad.push(x[0]);continue;}
       $("nsName").value=x[0];$("nsClass").value=x[1]||"";$("nsSec").value=x[2]||"";$("nsBus").value=o.value;
-      await $("nsBtn").onclick(); ok++;
+      if(await $("nsBtn").onclick()) ok++; else bad.push(x[0]);
     }
   }finally{window.showQr=sq;}
-  e.target.value=""; msg("nsMsg","✓ "+ok+" student import hue"+(bad.length?" | Bus ka naam nahi mila - "+bad.join(", "):""));
+  e.target.value=""; msg("nsMsg","✓ "+ok+" student import hue"+(bad.length?" | Import nahi hue (bus ka naam ya save error) - "+bad.join(", "):""));
 };
 $("logoutBtn").onclick=()=>{Promise.resolve(gpsWatchId!==null?stopGps():null).catch(()=>{}).then(()=>auth.signOut());};
 setInterval(()=>{
   if(!parentBus||!profile||profile.role!=="parent") return;
-  const on=parentBus.isTracking&&parentBus.updatedAt&&(Date.now()-parentBus.updatedAt<120000);
+  const on=parentBus.isTracking&&parentBus.updatedAt&&(Date.now()+srvOff-parentBus.updatedAt<120000);
   msg("pGpsStatus",on?T("online"):T("offline"));
   const t=$("parentTripState"); t.textContent=on?T("trip_active"):T("trip_inactive");
   t.className="pill "+(on?"bg-emerald-100 text-emerald-700":"bg-slate-200 text-slate-700");
