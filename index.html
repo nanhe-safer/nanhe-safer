@@ -72,16 +72,28 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
   <section id="loginView" class="card max-w-md mx-auto p-6 space-y-3 mt-6">
     <h1 class="text-2xl font-black" data-i18n="welcome">Welcome Back</h1>
     <p class="text-sm text-slate-400" data-i18n="login_sub">Smart Tracking · Safer Journey · Better Tomorrow</p>
-    <label class="block text-sm"><span data-i18n="email">Email</span><input id="email" class="field mt-1" type="email"></label>
-    <label class="block text-sm"><span data-i18n="password">Password</span><input id="password" class="field mt-1" type="password"></label>
-    <button id="loginBtn" class="btn blue w-full" data-i18n="login">Login</button>
+    <div id="loginTabs" role="tablist" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+      <button type="button" class="ltab on" data-tab="email">📧 ईमेल</button>
+      <button type="button" class="ltab" data-tab="google"><b style="color:#4285F4">G</b> Google</button>
+      <button type="button" class="ltab" data-tab="phone">📱 मोबाइल OTP</button>
+    </div>
+    <div id="tab_email" class="space-y-3">
+      <label class="block text-sm"><span data-i18n="email">Email</span><input id="email" class="field mt-1" type="email"></label>
+      <label class="block text-sm"><span data-i18n="password">Password</span><input id="password" class="field mt-1" type="password"></label>
+      <button id="loginBtn" class="btn blue w-full" data-i18n="login">Login</button>
+      <button id="forgotBtn" type="button" class="text-sm text-sky-300 underline" data-i18n="forgot">Forgot password?</button>
+    </div>
+    <div id="tab_google" class="space-y-3 hidden">
+      <p class="text-sm text-slate-400">अपने Gmail से लॉगिन करें। यह वही Gmail होना चाहिए जो स्कूल ने आपके खाते के लिए जोड़ा है।</p>
+      <button id="googleBtn" type="button" class="btn w-full" style="background:#fff;color:#0b1f3a"><b style="color:#4285F4">G</b> Google से लॉगिन</button>
+    </div>
+    <div id="tab_phone" class="space-y-3 hidden">
+      <p class="text-sm text-slate-400">अपना मोबाइल नंबर लिखें। यह वही नंबर होना चाहिए जो स्कूल ने आपके खाते के लिए जोड़ा है।</p>
+      <div class="flex gap-2"><input id="phone" class="field" type="tel" placeholder="मोबाइल नंबर (+91...)" style="flex:1;min-width:0"><button id="otpSend" type="button" class="btn green" style="width:auto;padding:0 14px">OTP भेजें</button></div>
+      <div id="otpRow" class="hidden flex gap-2"><input id="otp" class="field" inputmode="numeric" placeholder="OTP" style="flex:1;min-width:0"><button id="otpVerify" type="button" class="btn blue" style="width:auto;padding:0 14px">पुष्टि करें</button></div>
+      <div id="recaptcha"></div>
+    </div>
     <p id="loginMsg" class="text-sm text-amber-300"></p>
-    <div class="text-center text-xs text-slate-400">या</div>
-    <button id="googleBtn" type="button" class="btn w-full" style="background:#fff;color:#0b1f3a"><b style="color:#4285F4">G</b> Google से लॉगिन</button>
-    <div class="flex gap-2"><input id="phone" class="field" type="tel" placeholder="मोबाइल नंबर (+91...)" style="flex:1;min-width:0"><button id="otpSend" type="button" class="btn green" style="width:auto;padding:0 14px">OTP भेजें</button></div>
-    <div id="otpRow" class="hidden flex gap-2"><input id="otp" class="field" inputmode="numeric" placeholder="OTP" style="flex:1;min-width:0"><button id="otpVerify" type="button" class="btn blue" style="width:auto;padding:0 14px">पुष्टि करें</button></div>
-    <div id="recaptcha"></div>
-    <button id="forgotBtn" type="button" class="text-sm text-sky-300 underline" data-i18n="forgot">Forgot password?</button>
     <a href="privacy.html" class="block text-xs text-slate-400 underline" data-i18n="privacy">Privacy Policy</a>
   </section>
 
@@ -1422,6 +1434,33 @@ function addEyes(){
   });
 }
 addEyes();
+let deferredInstall=null;
+const isStandalone=()=>window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+function installBar(text,btnText,onBtn){
+  if(isStandalone()||$("installBar")) return;
+  try{if(localStorage.getItem("ns_install_hide")) return;}catch(e){}
+  const b=document.createElement("div"); b.id="installBar";
+  b.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:9000;background:#0B1F3A;color:#fff;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;box-shadow:0 -4px 16px rgba(0,0,0,.3);font-size:14px";
+  b.innerHTML='<span style="flex:1">'+text+'</span>';
+  if(btnText){const x=document.createElement("button"); x.type="button"; x.textContent=btnText; x.style.cssText="background:#FFB020;color:#0B1F3A;font-weight:800;border:0;border-radius:10px;padding:10px 14px"; x.onclick=onBtn; b.appendChild(x);}
+  const c=document.createElement("button"); c.type="button"; c.textContent="✕"; c.setAttribute("aria-label","बंद करें"); c.style.cssText="background:none;border:0;color:#fff;font-size:18px;padding:6px";
+  c.onclick=()=>{b.remove(); try{localStorage.setItem("ns_install_hide","1");}catch(e){}}; b.appendChild(c);
+  document.body.appendChild(b);
+}
+window.addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault(); deferredInstall=e;
+  installBar("📲 Nanhe Safar को अपने फ़ोन में ऐप की तरह इंस्टॉल करें","इंस्टॉल",async()=>{deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall=null; const b=$("installBar"); if(b) b.remove();});
+});
+window.addEventListener("appinstalled",()=>{const b=$("installBar"); if(b) b.remove();});
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!isStandalone()){
+  installBar("📲 iPhone पर इंस्टॉल करने के लिए Safari में <b>Share</b> दबाकर <b>Add to Home Screen</b> चुनें","",null);
+}
+document.head.appendChild(Object.assign(document.createElement("style"),{textContent:".ltab{padding:10px 6px;border-radius:12px;font-weight:700;font-size:14px;background:#1b2a44;color:#cfd9ea;border:2px solid transparent}.ltab.on{background:#fff;color:#0b1f3a;border-color:#FFB020}"}));
+document.querySelectorAll(".ltab").forEach(b=>{b.onclick=()=>{
+  document.querySelectorAll(".ltab").forEach(x=>x.classList.toggle("on",x===b));
+  ["email","google","phone"].forEach(t=>$("tab_"+t).classList.toggle("hidden",t!==b.dataset.tab));
+  msg("loginMsg","");
+};});
 $("forgotBtn").onclick=()=>{
   const e=$("email").value.trim();
   if(!e){msg("loginMsg","Pehle upar email likhein, phir ye dabayein.");return;}
