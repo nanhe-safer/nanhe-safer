@@ -286,6 +286,11 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
     </div>
   </section>
 
+  <section id="annBox" class="card p-4 space-y-2 mb-4 hidden">
+    <h3 class="font-black">📢 स्कूल की सूचनाएँ</h3>
+    <div id="annList" class="space-y-2 max-h-56 overflow-y-auto text-sm"></div>
+  </section>
+
   <section id="parentView" class="hidden space-y-4">
     <div class="rounded-2xl p-5" style="background:linear-gradient(135deg,#1d4ed8,#2563eb)">
       <p class="text-xs font-bold uppercase text-sky-100" data-i18n="parent_app">Parent App</p>
@@ -606,7 +611,7 @@ var srvOff=0;
 const todayKey=()=>{const d=new Date(Date.now()+srvOff);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
 const msg=(id,t)=>{$(id).textContent=t;};
 const niceTime=ts=>ts?new Date(ts).toLocaleTimeString():"N/A";
-function showOnly(id){["loginView","changePwView","profileError","parentView","driverView","adminView","ownerView"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
+function showOnly(id){$("annBox").classList.toggle("hidden",id!=="parentView"&&id!=="driverView");["loginView","changePwView","profileError","parentView","driverView","adminView","ownerView"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
 let childListeners=[];
 function clearListeners(){listeners.forEach(r=>r.off());listeners=[];childListeners.forEach(r=>r.off());childListeners=[];}
 function mapLocate(m){
@@ -1372,11 +1377,36 @@ auth.onAuthStateChanged(user=>{
   }).catch(err=>{log("PROFILE ERROR: "+(err.code||"")+" "+err.message);showOnly("profileError");msg("profileErrorText","Database error: "+err.message);});
 });
 let typedPw="";
+async function loadAnnouncements(p){
+  const list=$("annList"); list.textContent="लोड हो रही हैं...";
+  const me=currentUser, base="schools/"+p.schoolId, buses=new Set([p.assignedBusId]);
+  try{
+    for(const id of Object.keys(p.childIds||{})){
+      const v=(await db.ref(base+"/students/"+id).once("value")).val();
+      if(v&&v.busId) buses.add(v.busId);
+    }
+  }catch(e){log("ERROR: announcement bus "+e.message);}
+  if(currentUser!==me) return;
+  const q=db.ref(base+"/announcements").orderByChild("createdAt").limitToLast(30);
+  listeners.push(q);
+  q.on("value",snap=>{
+    const rows=[];
+    snap.forEach(c=>{const a=c.val();if(a&&(!a.busId||buses.has(a.busId)))rows.unshift(a);});
+    list.textContent=rows.length?"":"अभी कोई सूचना नहीं है।";
+    rows.forEach(a=>{
+      const d=document.createElement("div");d.className="border-b border-slate-700 pb-2";
+      [[a.title,"font-bold"],[a.body,"whitespace-pre-wrap"],[new Date(a.createdAt).toLocaleString("hi-IN"),"text-xs text-slate-400"]].forEach(([t,c])=>{
+        const el=document.createElement("p");el.className=c;el.textContent=t||"";d.appendChild(el);
+      });
+      list.appendChild(d);
+    });
+  },err=>{list.textContent="सूचनाएँ नहीं खुलीं। Database rules जाँचें।";log("ERROR: announcements "+err.message);});
+}
 function openPortal(user){
     regPush(); startSession(user.uid,profile.role); watchSchoolActive(profile.role,profile.schoolId);
     $("subtitle").dataset.keep="1";msg("subtitle",String(profile.role||"").toUpperCase()+" PORTAL");
-    if(profile.role==="driver"){showOnly("driverView");loadDriver(profile);}
-    else if(profile.role==="parent"){showOnly("parentView");loadParent(profile);}
+    if(profile.role==="driver"){showOnly("driverView");loadDriver(profile);loadAnnouncements(profile);}
+    else if(profile.role==="parent"){showOnly("parentView");loadParent(profile);loadAnnouncements(profile);}
     else if(profile.role==="admin"){showOnly("adminView");loadAdmin(profile);}
     else if(profile.role==="owner"){showOnly("ownerView");loadOwner(profile);}
     else if(/_off$/.test(String(profile.role))){showOnly("profileError");msg("profileErrorText","Aapka account band kar diya gaya hai. Kripya school se sampark karein.");}
