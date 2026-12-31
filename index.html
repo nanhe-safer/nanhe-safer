@@ -78,6 +78,9 @@ body{background:radial-gradient(1100px 600px at 15% -10%,#0b2a6b 0,#06112b 55%,#
     <p id="cpMsg" class="text-sm text-amber-300"></p>
   </section>
 
+  <a id="apkBtn" href="./nanhe-safar.apk" download class="btn blue w-full max-w-md mx-auto block text-center mb-3">📲 Android App डाउनलोड करें</a>
+  <script>if(matchMedia("(display-mode: standalone)").matches||document.referrer.startsWith("android-app://")||!/Android/i.test(navigator.userAgent))document.getElementById("apkBtn").remove();</script>
+
   <section id="loginView" class="card max-w-md mx-auto p-6 space-y-3 mt-6">
     <h1 class="text-2xl font-black" data-i18n="welcome">Welcome Back</h1>
     <p class="text-sm text-slate-400" data-i18n="login_sub">Smart Tracking · Safer Journey · Better Tomorrow</p>
